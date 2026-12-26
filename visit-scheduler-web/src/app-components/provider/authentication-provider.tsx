@@ -1,76 +1,55 @@
 "use client";
 
-import { onAuthStateChanged, User } from "firebase/auth";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ReactNode, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { ReactNode, useEffect } from "react";
 
-import { useMe } from "@/api/useMe";
-import { fireAuth } from "@/config/firebase";
-import { useUserContext } from "@/config/user-context";
+import { useAuth } from "@/config/user-context";
 
+/**
+ * ログイン状態に応じて画面を出し分ける
+ * - ログイン・新規登録の画面は、ログインしていなくても表示する
+ * - 開発者ページは dev だけが表示できる
+ */
 const VSAuthNProvider = ({ children }: { children: ReactNode }) => {
-  const { userCtx, setUserCtx } = useUserContext();
-  const [googleAccount, setGoogleAccount] = useState<User | null>(null);
-  const me = useMe();
+  const { authState, reload } = useAuth();
   const pathname = usePathname();
+  const router = useRouter();
 
-  useEffect(
-    () =>
-      onAuthStateChanged(fireAuth, (user) => {
-        setGoogleAccount(user);
-      }),
-    [],
-  );
+  const isAuthPage = pathname.startsWith("/auth");
+  const isForbidden =
+    authState.status === "signedIn" && pathname.startsWith("/dev") && authState.user.role !== "dev";
+
+  const redirectTo =
+    authState.status === "signedIn" && (isAuthPage || isForbidden)
+      ? "/"
+      : authState.status === "unregistered" && !isAuthPage
+        ? "/auth/signup"
+        : null;
 
   useEffect(() => {
-    if (pathname === "/auth/signup") {
-      if (!userCtx?.fetchMe.data && !userCtx?.fetchMe.error) {
-        me.fetchMe.trigger().then((data) =>
-          setUserCtx({
-            ...me,
-            fetchMe: { ...me.fetchMe, data },
-          }),
-        );
-        return;
-      }
-    }
-    const googleAccount = fireAuth.currentUser;
-    if (googleAccount === null) {
-      setUserCtx(null);
-      return;
-    }
-    if (googleAccount) {
-      if (!userCtx?.fetchMe.data)
-        me.fetchMe.trigger().then((data) =>
-          setUserCtx({
-            ...me,
-            fetchMe: { ...me.fetchMe, data },
-          }),
-        );
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [googleAccount]);
+    if (redirectTo) router.replace(redirectTo);
+  }, [redirectTo, router]);
 
-  const isAuth = useMemo(
-    () =>
-      (userCtx?.fetchMe.data && (!pathname.startsWith("/dev") || userCtx.fetchMe.data.role == "dev")) ||
-      pathname.startsWith("/auth"),
-    [userCtx, pathname],
-  );
+  if (isAuthPage || (authState.status === "signedIn" && !isForbidden)) return <>{children}</>;
 
   return (
-    <>
-      {isAuth ? (
-        <>{children}</>
-      ) : (
-        <div className="flex h-screen w-screen items-center justify-center">
-          <Link href="/auth/login" className="underline">
-            ログイン
-          </Link>
-        </div>
+    <div className="flex h-screen w-screen flex-col items-center justify-center space-y-4">
+      {authState.status === "signedOut" && (
+        <Link href="/auth/login" className="underline">
+          ログイン
+        </Link>
       )}
-    </>
+      {authState.status === "error" && (
+        <>
+          <p>サーバーに接続できませんでした。</p>
+          <button onClick={reload} className="underline">
+            再試行
+          </button>
+        </>
+      )}
+      {(authState.status === "loading" || redirectTo) && <p className="text-slate-500">読み込み中...</p>}
+    </div>
   );
 };
 

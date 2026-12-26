@@ -1,7 +1,8 @@
-import { useMutation, useDeferredFetch } from "@/api/useApi";
+import { fetchJson, useMutation } from "@/api/useApi";
 import { AppUser, AppUserCreate, appUserSchema } from "@/schema/user";
 
+export const fetchMe = (): Promise<AppUser> => fetchJson(["me"], appUserSchema);
+
 export const useMe = () => ({
-  fetchMe: useDeferredFetch<AppUser>(["me"], appUserSchema),
   createMe: useMutation<AppUserCreate>(["me"], {}),
 });

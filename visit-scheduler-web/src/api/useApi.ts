@@ -2,8 +2,22 @@ import useSWR, { Key, mutate } from "swr";
 import useSWRMutation from "swr/mutation";
 import { z } from "zod";
 
+import { ApiError } from "@/api/error";
 import { fireAuth } from "@/config/firebase";
-import { ErrorResponse, errorResponseSchema } from "@/schema/error";
+
+const getJson = async <T>(url: string, schema: z.ZodType<T>): Promise<T> => {
+  const response = await fetch(url, { headers: { ...(await newBearerTokenHeader()) } });
+  if (!response.ok) throw new ApiError(response);
+  const { data, success, error } = schema.safeParse(await response.json());
+  if (success) return data;
+  console.error(error);
+  throw error;
+};
+
+/**
+ * データ取得 (フックを使わない場合)
+ */
+export const fetchJson = <T>(path: string[], schema: z.ZodType<T>): Promise<T> => getJson(joinUrl(path), schema);
 
 /**
  * データ取得フック
@@ -12,17 +26,9 @@ import { ErrorResponse, errorResponseSchema } from "@/schema/error";
  * - `tye T = z.infer<typeof schema>`
  */
 export const useFetch = <T>(path: string[], schema: z.ZodType<T>) => {
-  const fetcher = async (url: string) => {
-    const response = await fetch(url, { headers: { ...(await newBearerTokenHeader()) } });
-    const rawData = await response.json();
-    if (!response.ok) throw errorResponseSchema.parse(rawData);
-    const { data, success, error } = schema.safeParse(rawData);
-    if (success) return data;
-    console.error(error);
-    throw error;
-  };
+  const fetcher = (url: string) => getJson(url, schema);
 
-  const { data, error } = useSWR<T, ErrorResponse>(newUrl(path), fetcher);
+  const { data, error } = useSWR<T, Error>(newUrl(path), fetcher);
   const refetch = () => mutate<T>(newUrl(path));
 
   return { data, error, refetch };
@@ -36,17 +42,9 @@ export const useFetch = <T>(path: string[], schema: z.ZodType<T>) => {
  * - **データ取得は手動でトリガーする**
  */
 export const useDeferredFetch = <T>(path: (string | null)[], schema: z.ZodType<T>) => {
-  const fetcher = async (url: string) => {
-    const response = await fetch(url, { headers: { ...(await newBearerTokenHeader()) } });
-    const rawData = await response.json();
-    if (!response.ok) throw errorResponseSchema.parse(rawData);
-    const { data, success, error } = schema.safeParse(rawData);
-    if (success) return data;
-    console.error(error);
-    throw error;
-  };
+  const fetcher = (url: string) => getJson(url, schema);
 
-  const { data, error, trigger } = useSWRMutation<T, ErrorResponse, Key>(newUrl(path), fetcher);
+  const { data, error, trigger } = useSWRMutation<T, Error, Key>(newUrl(path), fetcher);
 
   return { data, error, trigger };
 };
@@ -86,14 +84,12 @@ export const useMutation = <V = Record<string, never>, T = null>(
       body: !inQuery ? JSON.stringify(arg?.data) : undefined,
     });
 
-    if (response.status === 404) throw new Error(`api not found: ${url}`);
+    if (!response.ok) throw new ApiError(response);
     if (response.status === 204) return null as T;
-    const data = await response.json();
-    if (!response.ok) throw errorResponseSchema.parse(data);
-    return schema.parse(data);
+    return schema.parse(await response.json());
   };
 
-  const { data, error, isMutating, trigger, reset } = useSWRMutation<T, ErrorResponse, Key, { data?: V } | undefined>(
+  const { data, error, isMutating, trigger, reset } = useSWRMutation<T, Error, Key, { data?: V } | undefined>(
     newUrl(path),
     fetcher,
   );
@@ -108,5 +104,5 @@ const newBearerTokenHeader = async (): Promise<{ Authorization: string }> => {
 };
 
 const baseUrl = process.env.NEXT_PUBLIC_API_ENDPOINT_ROOT;
-const newUrl = (path: (string | null)[]) =>
-  path.includes(null) ? null : [baseUrl, ...path].join("/").replaceAll("//", "/").replace(":/", "://");
+const joinUrl = (path: string[]) => [baseUrl, ...path].join("/").replaceAll("//", "/").replace(":/", "://");
+const newUrl = (path: (string | null)[]) => (path.every((p) => p !== null) ? joinUrl(path) : null);
