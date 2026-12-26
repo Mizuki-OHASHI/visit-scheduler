@@ -1,0 +1,15 @@
+# 直接利用しているパッケージのみを書く。
+# requirements.txt は `make lock` で生成する (直接編集しない)。
+fastapi
+firebase-admin
+google-cloud-firestore
+mip
+numpy
+pandas
+pydantic
+requests
+ulid
+uvicorn[standard]
+
+# 開発用
+isort
