@@ -7,7 +7,8 @@ from fastapi import APIRouter, Request, Response, status
 # First Party Library
 from dao.user import AppUserDao
 from lib.actor import get_actor_from_state
-from schema.user import AppUser, AppUserBase
+from schema.enum import AppUserRole
+from schema.user import AppUser, AppUserCreate
 
 router = APIRouter(tags=["user"])
 app_user_dao = AppUserDao()
@@ -19,7 +20,7 @@ app_user_dao = AppUserDao()
     description="新規ユーザー登録",
     response_model=None,
 )
-def create_app_user(request: Request, app_user: AppUserBase):
+def create_app_user(request: Request, app_user: AppUserCreate):
     try:
         uid = request.state.uid
     except AttributeError:
@@ -28,8 +29,18 @@ def create_app_user(request: Request, app_user: AppUserBase):
             headers={"message": "uid is not set."},
         )
 
+    if app_user_dao.get_by_id(uid) is not None:
+        return Response(
+            status_code=status.HTTP_409_CONFLICT,
+            headers={"message": "user already exists."},
+        )
+
+    # 権限の昇格を防ぐため、新規登録は常に user とする (admin, dev は Firestore で直接付与する)
     app_user_with_id = AppUser(
-        id=uid, created_at=datetime.now(), **app_user.model_dump()
+        id=uid,
+        created_at=datetime.now(),
+        role=AppUserRole.user,
+        **app_user.model_dump(),
     )
     app_user_dao.create(app_user_with_id)
 
