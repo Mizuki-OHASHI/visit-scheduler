@@ -159,6 +159,8 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
+    # エラーの内容を Web から読めるようにする
+    expose_headers=["message"],
 )
 
 
