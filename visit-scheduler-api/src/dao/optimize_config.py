@@ -41,11 +41,7 @@ class OptimizeConfigDao(Dao):
             )
             return optimize_config_cache.list_values()
 
-        try:
-            optimize_config_ids = [doc.id for doc in self.col_ref.list_documents()]
-        except Exception as e:
-            logger.error("failed to get all optimize config data: %s", e)
-            return []
+        optimize_config_ids = [doc.id for doc in self.col_ref.list_documents()]
 
         optimize_configs = []
         cached_count = 0

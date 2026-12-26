@@ -28,6 +28,8 @@ const MemberPage: FC = () => {
   }, [visitUsers, selectedCohorts]);
 
   const syncSpreadsheetHandler = (spreadsheetLink: string) => {
+    if (syncSpreadsheetMember.isMutating) return;
+
     const { data: spradsheetId, success } = spreadsheetIdSchema.safeParse(spreadsheetLink);
 
     if (!success) {
