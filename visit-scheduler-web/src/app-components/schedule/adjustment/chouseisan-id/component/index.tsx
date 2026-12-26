@@ -85,13 +85,13 @@ const ScheduleAdjustmentChouseisanIdComponent: FC<{ chouseisanId: ChouseisanId }
   return (
     <div className="flex size-full flex-col items-center space-y-4 p-8 pb-16 lg:w-3/4">
       <h1 className="p-4 text-3xl">{schedule.schedule_master.title}</h1>
-      <details className="flex w-full flex-col items-center space-y-4">
+      <details className="flex w-full flex-col items-center open:space-y-4">
         <summary className="text-2xl">
           <span className="px-4">最適化の条件を設定する</span>
         </summary>
         <ScheduleOptimizeConfig config={schedule.config} onSubmit={onSubmit} />
       </details>
-      <details className="flex w-full flex-col items-center space-y-4">
+      <details className="flex w-full flex-col items-center open:space-y-4">
         <summary className="text-2xl">
           <span className="px-4">
             日程調整を統合する

@@ -34,7 +34,7 @@ const AbputPage: FC = () => {
         </div>
         <div className="flex w-full">
           <div className="w-1/3 shrink-0">むら塾では</div>
-          <div className="grow break-words">
+          <div className="grow wrap-break-word">
             9 期
             <br />
             元 農業G 野菜担当
@@ -64,7 +64,7 @@ const AbputPage: FC = () => {
         <h1 className="p-4 text-xl">本サービスについて</h1>
         <div className="flex w-full">
           <div className="w-1/3 shrink-0">概要</div>
-          <div className="grow break-words">
+          <div className="grow wrap-break-word">
             本サービスは、東大むら塾の相川訪問のメンバー決めを支援するために開発されました。
             メンバーの調整さんの回答と、直近の訪問日や運転できるかなどの情報をもとに、訪問スケジュールを最適化します。
             <br />
@@ -81,7 +81,7 @@ const AbputPage: FC = () => {
         </div>
         <div className="flex w-full">
           <div className="w-1/3 shrink-0">動作環境</div>
-          <div className="grow break-words">
+          <div className="grow wrap-break-word">
             本サービスは Firefox および Chrome
             での動作を確認しています。その他のブラウザでは正常に動作しない可能性があります。
             また、スマートフォンやタブレットでは正常に動作しない可能性があります。
@@ -89,7 +89,7 @@ const AbputPage: FC = () => {
         </div>
         <div className="flex w-full">
           <div className="w-1/3 shrink-0">フィードバック</div>
-          <div className="grow break-words">
+          <div className="grow wrap-break-word">
             本サービスに関して、バグ報告や機能追加のリクエストなどがあれば、
             <Link
               className="underline"
@@ -103,7 +103,7 @@ const AbputPage: FC = () => {
         </div>
         <div className="flex w-full">
           <div className="w-1/3 shrink-0">ソース・ライセンス</div>
-          <div className="grow break-words">
+          <div className="grow wrap-break-word">
             本サービスはオープンソースであり、
             <Link className="underline" href="https://github.com/Mizuki-OHASHI/visit-scheduler/" target="_blank">
               GitHub
@@ -113,7 +113,7 @@ const AbputPage: FC = () => {
         </div>
         <div className="flex w-full">
           <div className="w-1/3 shrink-0">バージョン</div>
-          <div className="grow break-words">
+          <div className="grow wrap-break-word">
             <div>
               現在公開中のサービスはアルファ版です。
               一部の機能が未実装であったり、予期せぬエラーが発生する可能性があります。
@@ -122,7 +122,7 @@ const AbputPage: FC = () => {
         </div>
         <div className="flex w-full">
           <div className="w-1/3 shrink-0">アップデート情報</div>
-          <div className="flex grow flex-col space-y-2 break-words">
+          <div className="flex grow flex-col space-y-2 wrap-break-word">
             {updateInfo.map(({ date, contents }) => (
               <div key={date} className="flex space-x-2">
                 <div className="w-24 shrink-0">{dateSchema.parse(date).format("YY/M/D")}</div>

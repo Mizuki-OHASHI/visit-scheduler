@@ -3,14 +3,12 @@ import Link from "next/link";
 import { FC, useEffect, useState } from "react";
 import { HiOutlineExternalLink } from "react-icons/hi";
 import { MdCalendarMonth, MdFeedback, MdGroups, MdPerson, MdPlayArrow } from "react-icons/md";
-import { useRecoilValue } from "recoil";
 
 import { updateInfo } from "#/about/update-info";
-import { getUserFromContext, userContextAtom } from "@/config/recoil";
+import { useCurrentUser } from "@/config/user-context";
 
 const DashboardPage: FC = () => {
-  const userCtx = useRecoilValue(userContextAtom);
-  const user = getUserFromContext(userCtx);
+  const user = useCurrentUser();
   const [lastChouseisanId, setLastChouseisanId] = useState<string | null>(null);
 
   useEffect(() => {

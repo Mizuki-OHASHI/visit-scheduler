@@ -38,7 +38,7 @@ export const OptimizedScheduleComponent = ({
   const { fetchMembersSchedule, updateScheduleManually } = useSchedule(optimizedSchedule.chouseisan_id);
   const [editMode, setEditMode] = useState(false);
   const [schedulesOnEdit, setSchedulesOnEdit] = useState<PickedDateWithMembers[]>([]);
-  const [dateToAdd, setDateToAdd] = useState<Date | null>(null);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
 
   useEffect(() => {
     setSchedulesOnEdit(schedule);
@@ -120,10 +120,11 @@ export const OptimizedScheduleComponent = ({
 
   const unselectedDates = useMemo(() => {
     const selectedDates = sortedScheduleOnEdit.map((s) => s.date.toISOString());
-    const unselectedDates_ = Object.keys(membersSchedulesByDate).filter((date) => !selectedDates.includes(date));
-    setDateToAdd(null);
-    return unselectedDates_;
+    return Object.keys(membersSchedulesByDate).filter((date) => !selectedDates.includes(date));
   }, [membersSchedulesByDate, sortedScheduleOnEdit]);
+
+  // 追加済みの日付は選択を解除する
+  const dateToAdd = selectedDate && unselectedDates.includes(selectedDate.toISOString()) ? selectedDate : null;
 
   const resetHandler = () => {
     setSchedulesOnEdit(schedule);
@@ -186,7 +187,7 @@ export const OptimizedScheduleComponent = ({
         </IconButton>
         コピー
       </div>
-      <details className="w-full break-words p-4 text-sm">
+      <details className="w-full p-4 text-sm wrap-break-word">
         <summary>
           <span className="p-2">説明</span>
         </summary>
@@ -259,7 +260,7 @@ export const OptimizedScheduleComponent = ({
                   options={unselectedDates}
                   value={dateToAdd?.toISOString() ?? null}
                   onChange={(value) => {
-                    setDateToAdd(newDate(dayjs(value)));
+                    setSelectedDate(newDate(dayjs(value)));
                   }}
                   keyToLabel={(key) => newDate(dayjs(key)).format("M/D")}
                   placeholder="- / -"

@@ -1,10 +1,11 @@
 "use client";
 
 import { FC, ReactNode } from "react";
-import { RecoilRoot } from "recoil";
+
+import { UserContextProvider } from "@/config/user-context";
 
 const VSContextProvider: FC<{ children: ReactNode }> = ({ children }) => {
-  return <RecoilRoot>{children}</RecoilRoot>;
+  return <UserContextProvider>{children}</UserContextProvider>;
 };
 
 export default VSContextProvider;

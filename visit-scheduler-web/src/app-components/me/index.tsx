@@ -1,11 +1,9 @@
-import { useRecoilValue } from "recoil";
 
-import { getUserFromContext, userContextAtom } from "@/config/recoil";
+import { useCurrentUser } from "@/config/user-context";
 import { userRoleJa } from "@/schema/enum";
 
 const MyPage = () => {
-  const userCtx = useRecoilValue(userContextAtom);
-  const user = getUserFromContext(userCtx);
+  const user = useCurrentUser();
 
   if (!user) return null;
 

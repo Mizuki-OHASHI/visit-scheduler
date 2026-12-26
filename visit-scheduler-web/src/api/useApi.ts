@@ -11,7 +11,7 @@ import { ErrorResponse, errorResponseSchema } from "@/schema/error";
  * - GET リクエストを送信する
  * - `tye T = z.infer<typeof schema>`
  */
-export const useFetch = <T>(path: string[], schema: z.ZodSchema) => {
+export const useFetch = <T>(path: string[], schema: z.ZodType<T>) => {
   const fetcher = async (url: string) => {
     const response = await fetch(url, { headers: { ...(await newBearerTokenHeader()) } });
     const rawData = await response.json();
@@ -35,7 +35,7 @@ export const useFetch = <T>(path: string[], schema: z.ZodSchema) => {
  * - `tyoe T = z.infer<typeof schema>`
  * - **データ取得は手動でトリガーする**
  */
-export const useDeferredFetch = <T>(path: (string | null)[], schema: z.ZodSchema) => {
+export const useDeferredFetch = <T>(path: (string | null)[], schema: z.ZodType<T>) => {
   const fetcher = async (url: string) => {
     const response = await fetch(url, { headers: { ...(await newBearerTokenHeader()) } });
     const rawData = await response.json();
@@ -65,16 +65,16 @@ export type HttpMehtod = "GET" | "POST" | "PUT" | "DELETE";
 export const useMutation = <V = Record<string, never>, T = null>(
   path: string[],
   {
-    schema = z.null(),
+    schema = z.null() as unknown as z.ZodType<T>,
     method = "POST",
     inQuery = false,
   }: {
-    schema?: z.ZodSchema;
+    schema?: z.ZodType<T>;
     method?: HttpMehtod;
     inQuery?: boolean;
   },
 ) => {
-  const fetcher = async (url: string, { arg }: { arg: { data?: V } | undefined }) => {
+  const fetcher = async (url: string, { arg }: { arg: { data?: V } | undefined }): Promise<T> => {
     const query = arg?.data && inQuery ? new URLSearchParams(arg.data).toString() : "";
     const urlWithQuery = query ? `${url}?${query}` : url;
     const response = await fetch(urlWithQuery, {
@@ -87,7 +87,7 @@ export const useMutation = <V = Record<string, never>, T = null>(
     });
 
     if (response.status === 404) throw new Error(`api not found: ${url}`);
-    if (response.status === 204) return null;
+    if (response.status === 204) return null as T;
     const data = await response.json();
     if (!response.ok) throw errorResponseSchema.parse(data);
     return schema.parse(data);

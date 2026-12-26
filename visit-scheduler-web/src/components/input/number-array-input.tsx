@@ -41,7 +41,7 @@ const NumberArrayInput: FC<NumberArrayInputProps> = ({ value, onChange, min, max
     <div className={cn("flex size-full items-center rounded-xl border border-slate-700 bg-slate-900 p-2", className)}>
       <input
         type="text"
-        className="size-full bg-transparent text-right outline-none placeholder:text-slate-700"
+        className="size-full bg-transparent text-right outline-hidden placeholder:text-slate-700"
         value={textValue}
         onChange={onChangeHandler}
         placeholder={placeholder}

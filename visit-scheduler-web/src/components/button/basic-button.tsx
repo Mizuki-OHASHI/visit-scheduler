@@ -13,7 +13,7 @@ const BasicButton: FC<BasicButtonProps> = ({ children, onClick, size = "md", dis
   return (
     <button
       onClick={() => !disabled && onClick()}
-      className={cn("rounded-xl size-full border-slate-700 border", {
+      className={cn("size-full rounded-xl border border-slate-700", {
         "size-12": size === "sm",
         "size-16": size === "md",
         "size-20": size === "lg",

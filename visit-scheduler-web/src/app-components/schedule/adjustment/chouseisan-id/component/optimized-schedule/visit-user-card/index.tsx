@@ -12,7 +12,7 @@ const VisitUserCard: FC<VisitUserCardProps> = ({ visitUser, onClick }) => {
   return (
     <div
       className={cn(
-        "flex px-1 h-5 m-0.5 min-w-24 text-sm items-center rounded-xl justify-start",
+        "m-0.5 flex h-5 min-w-24 items-center justify-start rounded-xl px-1 text-sm",
         visitUser.driver_level === "unable" ? "bg-slate-700" : "bg-slate-400 text-slate-900",
       )}
       onClick={onClick}

@@ -23,7 +23,7 @@ const NumberInput: FC<NumberInputProps> = ({ value, onChange, min, max, step, pl
     >
       <input
         type="number"
-        className="size-full bg-transparent text-right outline-none placeholder:text-slate-700"
+        className="size-full bg-transparent text-right outline-hidden placeholder:text-slate-700"
         value={value}
         onChange={(e) => onChange && onChange(Number(e.target.value))}
         placeholder={placeholder}

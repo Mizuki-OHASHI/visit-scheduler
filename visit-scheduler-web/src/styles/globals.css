@@ -1,11 +1,18 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme inline {
+  --font-mono: var(--font-roboto-mono);
+}
 
 @layer base {
   html {
     color: #cbd5e1; /* slate-300 */
     background-color: #0f172a; /* slate-900 */
+  }
+
+  /* Tailwind 4 で既定が default に変わったため、v3 と同じ pointer に戻す */
+  button:not(:disabled) {
+    cursor: pointer;
   }
 
   input[type="number"]::-webkit-outer-spin-button,

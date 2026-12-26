@@ -4,10 +4,9 @@ import { HiOutlineInformationCircle } from "react-icons/hi";
 import { HiOutlineUserGroup } from "react-icons/hi2";
 import { RiAdminLine, RiCalendar2Line, RiDashboardLine } from "react-icons/ri";
 import { TbAdjustments } from "react-icons/tb";
-import { useRecoilValue } from "recoil";
 
 import NavigationItem, { type NavigationItemProps } from "#/layout/navigation/navigation-item";
-import { getUserFromContext, userContextAtom } from "@/config/recoil";
+import { useCurrentUser } from "@/config/user-context";
 
 const Navigation: FC = () => {
   const navigationItems = [
@@ -43,8 +42,7 @@ const Navigation: FC = () => {
     },
   ] satisfies NavigationItemProps[];
 
-  const userCtx = useRecoilValue(userContextAtom);
-  const user = getUserFromContext(userCtx);
+  const user = useCurrentUser();
 
   if (!user) return null;
   if (user.role === "dev")
