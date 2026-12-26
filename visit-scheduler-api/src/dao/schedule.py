@@ -1,6 +1,5 @@
 # Standard Library
 from typing import Optional
-from venv import logger
 
 # Third Party Library
 from google.cloud.firestore import Client
@@ -8,6 +7,7 @@ from google.cloud.firestore import Client
 # First Party Library
 from dao.dao import Dao
 from lib.cache import LRUCache
+from lib.logger import logger
 from schema.schedule import ScheduleMaster, ScheduleMasterDto
 
 schedule_master_cache = LRUCache(20, lambda v: isinstance(v, ScheduleMaster))

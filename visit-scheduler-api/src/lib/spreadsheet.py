@@ -1,7 +1,6 @@
 # Standard Library
 import io
 from datetime import datetime
-from hmac import new
 from time import time
 from typing import List, Optional
 
@@ -32,7 +31,7 @@ def get_member_from_spreadsheet(spreadsheet_id: str) -> Optional[List[VisitUser]
 def fetch_spreadsheet(spreadsheet_id: str) -> Optional[str]:
     """Google Spreadsheet から CSV データを取得する HTTP リクエストを行う
 
-    `curl -L "https://docs.google.com/spreadsheets/d/1DdbyDNKMzAxjkE1JKZ0EtJQUdomvqqMyD9r6inJEsmU/export?format=csv"`
+    `curl -L "https://docs.google.com/spreadsheets/d/<スプレッドシートのID>/export?format=csv"`
     """
 
     if spreadsheet_id is None or len(spreadsheet_id) == 0:
@@ -88,7 +87,6 @@ def csv_to_visit_users(csv: str) -> List[VisitUser]:
     tasks_map = lambda x: (
         [v.strip() for v in x.split("/")] if isinstance(x, str) else []
     )
-    id = new_id()
     for _, row in df.iterrows():
         visit_user = VisitUser(
             name=format_name(row["氏名"]),

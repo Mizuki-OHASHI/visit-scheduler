@@ -214,6 +214,11 @@ class VisitOptimizer(Model):
         for j, candidate in enumerate(self.candidates):
             for task, num in candidate.tasks:
                 if task not in visit_user_by_task:
+                    logger.warning(
+                        "task '%s' on %s is ignored: no member is responsible for it",
+                        task,
+                        candidate.candidate,
+                    )
                     continue
                 self += (
                     xsum(self.X[i, j] for i in visit_user_by_task[task])
@@ -301,12 +306,14 @@ class VisitOptimizer(Model):
         """結果のデコード"""
 
         def get_optimal(obj) -> int:
-            try:
-                return int(obj.x)
-            except:
-                if isinstance(obj, int):
-                    return obj
-                raise ValueError("invalid type {}".format(type(obj)))
+            # 変数を作らなかった箇所には定数 (0, 1) が入っている
+            if isinstance(obj, int):
+                return obj
+            # ソルバーの解には 0.9999999 のような誤差があるため、切り捨てずに丸める
+            value = round(obj.x)
+            if abs(obj.x - value) > 1e-4:
+                raise ValueError(f"{obj.name} is not an integer: {obj.x}")
+            return value
 
         optimal_X = np.zeros((len(self.visit_users), len(self.candidates)), dtype=int)
         for i in range(len(self.visit_users)):

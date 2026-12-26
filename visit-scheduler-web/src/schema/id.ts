@@ -14,9 +14,6 @@ export type VisitUserId = z.infer<typeof visitUserIdSchema>;
 
 ////////////////////// VisitSchedule ////////////////////////
 
-// https://docs.google.com/spreadsheets/d/1yVR0FWdVUVEIKwNdyb-WGY-d_cZOD4-dGip2g-4GzCU/edit?usp=sharing
-// https://docs.google.com/spreadsheets/d/1DdbyDNKMzAxjkE1JKZ0EtJQUdomvqqMyD9r6inJEsmU/edit?usp=sharing
-
 export const spreadsheetIdSchema = z
   .string()
   .regex(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/.{44}\/edit\?usp=sharing$/)
@@ -44,7 +41,7 @@ export type ScheduleGroupId = z.infer<typeof scheduleGroupIdSchema>;
 
 /**
  * 調整さんのID
- * @example https://chouseisan.com/s?h=6bad9422daac4beda8cfad35583db3a0
+ * @example https://chouseisan.com/s?h=0123456789abcdef0123456789abcdef
  */
 export const chouseisanIdSchema = z
   .string()
