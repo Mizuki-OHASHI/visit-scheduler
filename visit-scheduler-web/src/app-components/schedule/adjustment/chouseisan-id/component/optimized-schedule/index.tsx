@@ -14,7 +14,6 @@ import { Date, newDate } from "@/lib/datetime";
 import { ScheduleStatus } from "@/schema/enum";
 import { VisitUserId } from "@/schema/id";
 import {
-  ConstraintsByCandidate,
   OptimizedSchedule,
   optimizedScheduleSchema,
   PickedDateWithMembers,
@@ -24,14 +23,12 @@ import { VisitUser } from "@/schema/user";
 type OptimizedScheduleProps = {
   refetchSchedule: () => void;
   optimizedSchedule: OptimizedSchedule;
-  constraints: ConstraintsByCandidate[];
   visitUsers: VisitUser[];
 };
 
 export const OptimizedScheduleComponent = ({
   refetchSchedule,
   optimizedSchedule,
-  constraints,
   visitUsers,
 }: OptimizedScheduleProps) => {
   const { schedule } = optimizedSchedule;
@@ -43,11 +40,6 @@ export const OptimizedScheduleComponent = ({
   useEffect(() => {
     setSchedulesOnEdit(schedule);
   }, [schedule]);
-
-  const consCandidateRecord = useMemo(
-    () => arrayToRecord(constraints, (c) => c.candidate.toISOString()),
-    [constraints],
-  );
 
   const visitUserRecord = useMemo(() => arrayToRecord(visitUsers, (v) => v.id), [visitUsers]);
 
@@ -215,7 +207,6 @@ export const OptimizedScheduleComponent = ({
             <CandidateArea
               key={candidate.date.toISOString()}
               optCandidate={candidate}
-              consCandidate={consCandidateRecord[candidate.date.toISOString()]}
               removeThis={() => removeVisitDateHandler(candidate.date)}
             >
               <div className="flex size-full">
@@ -295,7 +286,6 @@ export const OptimizedScheduleComponent = ({
           <CandidateArea
             key={candidate.date.toISOString()}
             optCandidate={candidate}
-            consCandidate={consCandidateRecord[candidate.date.toISOString()]}
           >
             {candidate.member.map((member) => (
               <VisitUserCard visitUser={visitUserRecord[member]} key={member} />

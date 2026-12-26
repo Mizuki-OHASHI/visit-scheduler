@@ -11,6 +11,7 @@ from dao.schedule import ScheduleMasterDao
 from dao.user import VisitUserDao
 from lib.chouseisan import get_schedule_from_chouseisan
 from lib.logger import logger
+from lib.optimize_config import reconcile_candidates
 from lib.optimizer.main import run_visit_schedule_optimizer
 from lib.visit_user import diff_visit_users_names, get_visit_user_schedule
 from schema.optimize_config import OptimizeConfig
@@ -129,6 +130,10 @@ def get_schedule(chouseisan_id: str):
         )
 
     optimize_config = optimize_config_dao.get_by_id(chouseisan_id)
+    if optimize_config is not None:
+        optimize_config = reconcile_candidates(
+            optimize_config, schedule_master.candidates
+        )
 
     optimized_schedule = optimized_schedule_dao.get_by_id(chouseisan_id)
 
@@ -158,6 +163,7 @@ def optimize_schedule(chouseisan_id: str):
             status_code=status.HTTP_404_NOT_FOUND,
             headers={"message": "optimize config with the given ID not found."},
         )
+    optimize_config = reconcile_candidates(optimize_config, schedule_master.candidates)
 
     visit_users = visit_user_dao.get_all()
 
