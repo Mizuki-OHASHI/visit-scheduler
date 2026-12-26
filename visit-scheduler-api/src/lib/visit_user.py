@@ -91,6 +91,32 @@ def merge_visit_user_schedule(
     return merged
 
 
+def align_to_candidates(
+    candidates: List[date],
+    visit_user_schedule: Dict[str, List[VisitUserSchedule]],
+) -> Dict[str, List[VisitUserSchedule]]:
+    """日程の年を、保存済みの候補日に合わせる
+
+    調整さんの日付には年がなく、取得した時期によって補われる年が変わり得るため、
+    月日が一致する候補日があればその日付とみなす
+    """
+
+    candidate_by_month_day = {(c.month, c.day): c for c in candidates}
+
+    return {
+        name: [
+            VisitUserSchedule(
+                candidate=candidate_by_month_day.get(
+                    (s.candidate.month, s.candidate.day), s.candidate
+                ),
+                status=s.status,
+            )
+            for s in schedules
+        ]
+        for name, schedules in visit_user_schedule.items()
+    }
+
+
 def get_visit_user_schedule(
     scheule_master: ScheduleMaster,
 ) -> Optional[Dict[str, List[VisitUserSchedule]]]:
@@ -102,6 +128,7 @@ def get_visit_user_schedule(
     )
     if base_schedules is None:
         return None
+    base_schedules = align_to_candidates(scheule_master.candidates, base_schedules)
 
     for merge_with in scheule_master.merge_with:
         merge_schedules = get_visit_user_schedule_from_chouseisan(merge_with)
@@ -114,7 +141,9 @@ def get_visit_user_schedule(
             continue
 
         base_schedules = merge_visit_user_schedule(
-            scheule_master.candidates, base_schedules, merge_schedules
+            scheule_master.candidates,
+            base_schedules,
+            align_to_candidates(scheule_master.candidates, merge_schedules),
         )
 
     return base_schedules

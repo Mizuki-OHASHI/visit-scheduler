@@ -93,7 +93,7 @@ def csv_to_visit_users(csv: str) -> List[VisitUser]:
         visit_user = VisitUser(
             name=format_name(row["氏名"]),
             entry_cohort=int(row["入会期"]),
-            last_visit=parse_date(row["直近の訪問"]),
+            last_visit=parse_date(row["直近の訪問"], past_only=True),
             gender=gender_map(row["性別"]),
             driver_level=driver_level_map(row["運転"]),
             responsible_tasks=tasks_map(row["担当"]),
