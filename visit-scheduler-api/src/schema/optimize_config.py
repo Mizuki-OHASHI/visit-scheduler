@@ -1,10 +1,17 @@
 # Standard Library
-import re
-from datetime import date
-from typing import List, Optional, Tuple
+from datetime import date, datetime
+from typing import Any, List, Optional, Tuple
+
+# Third Party Library
+from pydantic import field_validator
 
 # First Party Library
+from lib.datetime import date_to_datetime
 from schema.config import VSBaseModel
+from schema.optimize_config_legacy import (
+    parse_candidate_constraint,
+    parse_entry_cohort_constraint,
+)
 
 
 class OptimizeConfigByCandidate(VSBaseModel):
@@ -22,53 +29,6 @@ class OptimizeConfigByCandidate(VSBaseModel):
     group: Optional[str]
     tasks: List[Tuple[str, int]]
     irregular_member_count_constraint: Optional[int]
-
-    def __str__(self):
-        group_str = self.group if self.group is not None else "null"
-        member_count_constraint_str = (
-            str(self.irregular_member_count_constraint)
-            if self.irregular_member_count_constraint is not None
-            else "null"
-        )
-        tasks_str = ",".join([f"{t[0]}:{t[1]}" for t in self.tasks])
-        candidate_str = self.candidate.strftime("%Y-%m-%d")
-
-        return ";".join(
-            [
-                candidate_str,
-                group_str,
-                tasks_str,
-                member_count_constraint_str,
-            ]
-        )
-
-
-def to_ptimizeConfigByCandidate(text: str) -> OptimizeConfigByCandidate:
-    """正規表現でパースする
-
-    入力例: "2021-08-01;A;task1:2,task2:3;5"
-    """
-
-    # 正規表現でパースできるかを確認する 2024-09-01;null;;0
-    pattern = re.compile(r"(\d{4}-\d{2}-\d{2});((.+)|null);((.+):\d)*;((\d+)|null)")
-    if not pattern.match(text):
-        raise ValueError(f"invalid format: {text}")
-
-    candidate_str, group_str, tasks, member_count_str = text.split(";")
-    year, month, day = map(int, candidate_str.split("-"))
-    candidate = date(year, month, day)
-
-    tasks = [tuple(t.split(":")) for t in tasks.split(",") if t]
-
-    group = group_str if group_str != "null" else None
-    member_count = int(member_count_str) if member_count_str != "null" else None
-
-    return OptimizeConfigByCandidate(
-        candidate=candidate,
-        group=group,
-        tasks=tasks,
-        irregular_member_count_constraint=member_count,
-    )
 
 
 class OptimizeConfig(VSBaseModel):
@@ -103,9 +63,20 @@ class OptimizeConfig(VSBaseModel):
 
     def to_dto(self) -> "OptimizeConfigDto":
         return OptimizeConfigDto(
-            candidate_constraints=[str(c) for c in self.candidate_constraints],
+            candidate_constraints=[
+                CandidateConstraintDto(
+                    candidate=date_to_datetime(c.candidate),
+                    group=c.group,
+                    tasks=[TaskDto(name=name, count=count) for name, count in c.tasks],
+                    irregular_member_count_constraint=c.irregular_member_count_constraint,
+                )
+                for c in self.candidate_constraints
+            ],
             entry_cohort_constraint=[
-                encode_entry_cohort_constraint(*e) for e in self.entry_cohort_constraint
+                EntryCohortConstraintDto(
+                    cohorts=cohorts, operator=operator, count=count
+                )
+                for cohorts, operator, count in self.entry_cohort_constraint
             ],
             **self.model_dump(
                 exclude={"candidate_constraints", "entry_cohort_constraint"}
@@ -113,54 +84,64 @@ class OptimizeConfig(VSBaseModel):
         )
 
 
-def decode_entry_cohort_constraint(text: str) -> Tuple[List[int], str, int]:
-    pattern = re.compile(r"(\d+,)*\d+[<=>]=\d+")
-    if not pattern.match(text):
-        raise ValueError(f"invalid format: {text}")
-
-    if "<=" in text:
-        operator = "<="
-    elif ">=" in text:
-        operator = ">="
-    else:
-        operator = "=="
-
-    cohorts_str, count_str = text.split(operator)
-
-    cohorts = [int(c) for c in cohorts_str.split(",")]
-    count = int(count_str)
-
-    return cohorts, operator, count
+class TaskDto(VSBaseModel):
+    name: str
+    count: int
 
 
-def encode_entry_cohort_constraint(
-    cohorts: List[int], operator: str, count: int
-) -> str:
-    cohorts_str = ",".join(map(str, cohorts))
-    return "".join([cohorts_str, operator, str(count)])
+class CandidateConstraintDto(VSBaseModel):
+    candidate: datetime
+    group: Optional[str]
+    tasks: List[TaskDto]
+    irregular_member_count_constraint: Optional[int]
+
+
+class EntryCohortConstraintDto(VSBaseModel):
+    cohorts: List[int]
+    operator: str
+    count: int
 
 
 class OptimizeConfigDto(VSBaseModel):
-    """Firesotre に保存するための最適化設定
+    """Firestore に保存するための最適化設定
 
     - date -> datetime
-    - 高階のデータ構造を文字列に変換する
+    - Firestore は配列の直下に配列を保存できないため、タプルは名前付きの項目にする
+    - 以前の形式 (文字列) で保存された条件も読み込める
     """
 
     chouseisan_id: str
-    entry_cohort_constraint: List[str]
+    entry_cohort_constraint: List[EntryCohortConstraintDto]
     driver_level_constraint: int
     basic_member_count_constraint: int
     gender_consideration: List[int]
-    candidate_constraints: List[str]
+    candidate_constraints: List[CandidateConstraintDto]
+
+    @field_validator("candidate_constraints", mode="before")
+    @classmethod
+    def _read_legacy_candidates(cls, value: List[Any]) -> List[Any]:
+        return [parse_candidate_constraint(v) if isinstance(v, str) else v for v in value]
+
+    @field_validator("entry_cohort_constraint", mode="before")
+    @classmethod
+    def _read_legacy_entry_cohorts(cls, value: List[Any]) -> List[Any]:
+        return [
+            parse_entry_cohort_constraint(v) if isinstance(v, str) else v for v in value
+        ]
 
     def to_model(self) -> OptimizeConfig:
         return OptimizeConfig(
             candidate_constraints=[
-                to_ptimizeConfigByCandidate(c) for c in self.candidate_constraints
+                OptimizeConfigByCandidate(
+                    candidate=c.candidate.date(),
+                    group=c.group,
+                    tasks=[(task.name, task.count) for task in c.tasks],
+                    irregular_member_count_constraint=c.irregular_member_count_constraint,
+                )
+                for c in self.candidate_constraints
             ],
             entry_cohort_constraint=[
-                decode_entry_cohort_constraint(e) for e in self.entry_cohort_constraint
+                (e.cohorts, e.operator, e.count) for e in self.entry_cohort_constraint
             ],
             **self.model_dump(
                 exclude={"candidate_constraints", "entry_cohort_constraint"}
