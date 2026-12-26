@@ -41,12 +41,12 @@ const SelectBoxWithButton = <T extends string | number>({
   }, [showSelect]);
 
   return (
-    <div className={cn("size-full flex items-center relative", className)}>
+    <div className={cn("relative flex size-full items-center", className)}>
       <button onClick={toggleSelectBox} className="size-full">
         {showSelect ? icon.open : icon.close}
       </button>
       {showSelect && (
-        <div className="absolute left-0 top-6 z-10 flex h-48 w-64 flex-wrap items-start justify-center overflow-y-scroll rounded-lg bg-slate-700 p-2 text-xs">
+        <div className="absolute top-6 left-0 z-10 flex h-48 w-64 flex-wrap items-start justify-center overflow-y-scroll rounded-lg bg-slate-700 p-2 text-xs">
           {options.map((option) => (
             <div className="flex flex-wrap" key={option}>
               <button

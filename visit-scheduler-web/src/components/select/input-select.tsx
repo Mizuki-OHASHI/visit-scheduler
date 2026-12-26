@@ -25,7 +25,7 @@ const InputSelect = <T extends string>({ options, onSelect, placeholder }: Input
       <input
         type="text"
         list="input-select-options"
-        className="size-full bg-transparent outline-none placeholder:text-slate-700"
+        className="size-full bg-transparent outline-hidden placeholder:text-slate-700"
         placeholder={placeholder}
         value={inputValue}
         onChange={handleInputChange}

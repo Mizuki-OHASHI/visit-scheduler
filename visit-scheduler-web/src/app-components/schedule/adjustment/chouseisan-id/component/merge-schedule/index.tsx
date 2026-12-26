@@ -55,7 +55,7 @@ const MergeSchedule: FC<MergeScheduleProps> = ({ chouseisanId, scheduleMaster, r
 
   return (
     <div className="flex w-full flex-col items-center space-y-4 px-4">
-      <ul className="list-disc break-words px-8 py-2">
+      <ul className="list-disc px-8 py-2 wrap-break-word">
         <li>他の調整さんの日程調整を統合することができます。</li>
         <li>基となる調整さんの候補日について、他の調整さんに回答したメンバーの日程を追加します。</li>
         <li>名前が被った場合は、基となる調整さんが優先されます。</li>

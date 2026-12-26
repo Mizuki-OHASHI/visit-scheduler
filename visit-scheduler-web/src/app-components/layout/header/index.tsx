@@ -1,17 +1,15 @@
 import Link from "next/link";
 import { FC } from "react";
-import { useRecoilValue } from "recoil";
 
-import { getUserFromContext, userContextAtom } from "@/config/recoil";
+import { useCurrentUser } from "@/config/user-context";
 
 const Header: FC = () => {
-  const userCtx = useRecoilValue(userContextAtom);
-  const user = getUserFromContext(userCtx);
+  const user = useCurrentUser();
 
   return (
     <div className="z-10 flex h-16 shrink-0 items-center justify-between border-b border-slate-700 bg-slate-950 px-8 text-white">
       <div className="text-2xl">
-        <Link href="/" passHref>
+        <Link href="/">
           Visit Scheduler
         </Link>
       </div>

@@ -37,13 +37,13 @@ const ScheduleListPage: FC = () => {
 
   return (
     <div className="flex size-full flex-col items-center p-8 lg:w-3/4">
-      <details className="flex w-full flex-col items-center space-y-4" open>
+      <details className="flex w-full flex-col items-center open:space-y-4" open>
         <summary className="text-2xl">
           <span className="px-4">スケジュールを登録する</span>
         </summary>
         <ScheduleRegister refetchSchedules={() => fetchAllSchedule.refetch()} />
       </details>
-      <div className="mb-8 mt-12 text-2xl">【 スケジュール一覧 】</div>
+      <div className="mt-12 mb-8 text-2xl">【 スケジュール一覧 】</div>
       <div className="flex w-full flex-col">
         <div className="flex w-full items-center border-b border-slate-700 px-4 py-2 text-sm text-slate-400">
           <button onClick={() => handleSort("title")} className="flex grow items-center gap-1 hover:text-slate-200">
@@ -63,7 +63,7 @@ const ScheduleListPage: FC = () => {
           <ScheduleListItem key={schedule.chouseisan_id} schedule={schedule} />
         ))}
       </div>
-      <div className="flex w-full flex-wrap items-center justify-end pb-16 pt-4 text-sm text-slate-500">
+      <div className="flex w-full flex-wrap items-center justify-end pt-4 pb-16 text-sm text-slate-500">
         <div className="flex items-center space-x-2 px-2">
           <TbAdjustments size={20} />
           <div>スケジュールを調整する</div>

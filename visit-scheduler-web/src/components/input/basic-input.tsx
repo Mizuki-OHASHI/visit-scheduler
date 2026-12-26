@@ -20,7 +20,7 @@ const BasicInput: FC<BasicInputProps> = ({ value, onChange, placeholder, classNa
     >
       <input
         type="text"
-        className="size-full grow bg-transparent outline-none placeholder:text-slate-700"
+        className="size-full grow bg-transparent outline-hidden placeholder:text-slate-700"
         value={value}
         onChange={(e) => onChange && onChange(e.target.value)}
         placeholder={placeholder}

@@ -130,11 +130,11 @@ const ScheduleOptimizeConfig: FC<ScheduleOptimizeConfigProps> = ({ config, onSub
           </div>
         </div>
       </div>
-      <details className="w-full break-words px-4 text-sm">
+      <details className="w-full px-4 text-sm wrap-break-word">
         <summary>
           <span className="p-2">説明</span>
         </summary>
-        <ul className="list-disc break-words px-8 py-2">
+        <ul className="list-disc px-8 py-2 wrap-break-word">
           <li>入会期ごとに人数を制限することができます。</li>
           <li>複数の入会期を入力する場合は、カンマ区切りで入力してください。</li>
           <li>
@@ -153,7 +153,7 @@ const ScheduleOptimizeConfig: FC<ScheduleOptimizeConfigProps> = ({ config, onSub
           />
         </div>
       </div>
-      <details className="w-full break-words px-4 text-sm">
+      <details className="w-full px-4 text-sm wrap-break-word">
         <summary>
           <span className="p-2">説明</span>
         </summary>
@@ -173,7 +173,7 @@ const ScheduleOptimizeConfig: FC<ScheduleOptimizeConfigProps> = ({ config, onSub
           />
         </div>
       </div>
-      <details className="w-full break-words px-4 text-sm">
+      <details className="w-full px-4 text-sm wrap-break-word">
         <summary>
           <span className="p-2">説明</span>
         </summary>
@@ -191,7 +191,7 @@ const ScheduleOptimizeConfig: FC<ScheduleOptimizeConfigProps> = ({ config, onSub
           />
         </div>
       </div>
-      <details className="w-full break-words px-4 text-sm">
+      <details className="w-full px-4 text-sm wrap-break-word">
         <summary>
           <span className="p-2">説明</span>
         </summary>
@@ -205,7 +205,7 @@ const ScheduleOptimizeConfig: FC<ScheduleOptimizeConfigProps> = ({ config, onSub
         </ul>
       </details>
       <div className="w-full pt-16 text-center text-lg">候補日ごとの設定</div>
-      <details className="w-full break-words px-4 text-sm">
+      <details className="w-full px-4 text-sm wrap-break-word">
         <summary>
           <span className="p-2">説明</span>
         </summary>

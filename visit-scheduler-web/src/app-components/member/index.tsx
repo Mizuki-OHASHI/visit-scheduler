@@ -49,7 +49,7 @@ const MemberPage: FC = () => {
 
   return (
     <div className="flex size-full flex-col p-8 lg:w-3/4">
-      <details className="flex w-full flex-col items-center space-y-4">
+      <details className="flex w-full flex-col items-center open:space-y-4">
         <summary className="text-2xl">
           <span className="px-4">スプレッドシートから読み込む</span>
         </summary>
@@ -80,7 +80,7 @@ const MemberPage: FC = () => {
           </details>
         </div>
       </details>
-      <div className="mb-6 mt-12 w-full text-center text-2xl">【 メンバー一覧 】</div>
+      <div className="mt-12 mb-6 w-full text-center text-2xl">【 メンバー一覧 】</div>
       <div className="mb-4 flex items-center gap-4">
         <span className="shrink-0 text-sm">入会期で絞り込み:</span>
         <MultiSelect

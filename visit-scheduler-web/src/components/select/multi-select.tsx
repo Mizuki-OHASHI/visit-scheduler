@@ -59,7 +59,7 @@ const MultiSelect = <T extends string | number>({
         </button>
 
         {isOpen && (
-          <div className="absolute left-0 top-full z-20 mt-1 max-h-48 w-max min-w-full overflow-y-auto rounded-lg border border-slate-700 bg-slate-800 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="absolute top-full left-0 z-20 mt-1 max-h-48 w-max min-w-full scrollbar-none overflow-y-auto rounded-lg border border-slate-700 bg-slate-800 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {options.map((option) => (
               <button
                 key={option}

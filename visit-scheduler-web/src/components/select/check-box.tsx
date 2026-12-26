@@ -11,7 +11,7 @@ const CheckBox: FC<CheckBoxProps> = ({ checked, onChange }) => {
   return (
     <div
       className={cn(
-        "size-6 border border-slate-700 rounded-md flex items-center justify-center cursor-pointer",
+        "flex size-6 cursor-pointer items-center justify-center rounded-md border border-slate-700",
         checked ? "bg-slate-700" : "bg-transparent",
       )}
       onClick={() => onChange(!checked)}

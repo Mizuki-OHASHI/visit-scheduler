@@ -60,7 +60,7 @@ const ScheduleRegister: FC<ScheduleRegisterProps> = ({ refetchSchedules }) => {
       {result && (
         <div className="flex w-full flex-col justify-start space-y-2">
           <div>同期が完了しました。</div>
-          <details className="flex flex-col justify-start space-y-2" open>
+          <details className="flex flex-col justify-start open:space-y-2" open>
             <summary>
               <span className="px-2">概要</span>
             </summary>
@@ -70,7 +70,7 @@ const ScheduleRegister: FC<ScheduleRegisterProps> = ({ refetchSchedules }) => {
             </div>
             <div className="flex items-center justify-start">
               <div className="w-20 shrink-0 text-slate-500">候補日</div>
-              <div className="grow break-words">
+              <div className="grow wrap-break-word">
                 {result.schedule_master.candidates.map((date) => date.format("M/D")).join(", ")}
               </div>
             </div>
@@ -81,7 +81,7 @@ const ScheduleRegister: FC<ScheduleRegisterProps> = ({ refetchSchedules }) => {
                   <br />
                   メンバー
                 </div>
-                <div className="grow break-words">{result.diff_visit_users.map((name) => name).join(", ")}</div>
+                <div className="grow wrap-break-word">{result.diff_visit_users.map((name) => name).join(", ")}</div>
               </div>
             )}
           </details>

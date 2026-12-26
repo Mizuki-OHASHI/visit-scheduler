@@ -2,14 +2,13 @@
 
 import { useRouter, usePathname } from "next/navigation";
 import { ReactNode, useEffect } from "react";
-import { useRecoilValue } from "recoil";
 
 import { AUTHORIZED_ROUTES } from "@/config/auth";
-import { getUserFromContext, userContextAtom } from "@/config/recoil";
+import { useCurrentUser, useUserContext } from "@/config/user-context";
 
 const VSAuthZProvider = ({ children }: { children: ReactNode }) => {
-  const userCtx = useRecoilValue(userContextAtom);
-  const user = getUserFromContext(userCtx);
+  const { userCtx } = useUserContext();
+  const user = useCurrentUser();
   const router = useRouter();
   const path = usePathname();
 

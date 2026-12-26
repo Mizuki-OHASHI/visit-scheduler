@@ -22,14 +22,14 @@ const InputWithButton: FC<InputWithButtonProps> = ({
     <div className="flex size-full items-center rounded-xl border border-slate-700 bg-slate-900">
       <input
         type="text"
-        className="size-full grow bg-transparent p-2 outline-none placeholder:text-slate-700"
+        className="size-full grow bg-transparent p-2 outline-hidden placeholder:text-slate-700"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
       />
       <button
         className={cn(
-          "flex aspect-square h-full items-center justify-center border-slate-700 hover:bg-slate-50/5 px-2",
+          "flex aspect-square h-full items-center justify-center border-slate-700 px-2 hover:bg-slate-50/5",
           {
             "border-r": buttonPosition === "l",
             "border-l": buttonPosition === "r",
