@@ -8,7 +8,7 @@ import BasicButton from "@/components/button/basic-button";
 import BasicInput from "@/components/input/basic-input";
 import { fireAuth } from "@/config/firebase";
 import { useAuth } from "@/config/user-context";
-import { appUserCreateSchema } from "@/schema/user";
+import { appUserCreateSchema, displayNameSchema } from "@/schema/user";
 
 const provider = new GoogleAuthProvider();
 
@@ -42,12 +42,13 @@ const SignupPage: FC = () => {
   const { email, userName } = authState;
 
   const signupHandler = async () => {
-    if (displayName.trim().length === 0) {
-      alert("表示名を入力してください。");
+    const { data: display_name, error: inputError } = displayNameSchema.safeParse(displayName);
+    if (inputError) {
+      alert(inputError.issues[0].message);
       return;
     }
     try {
-      const data = appUserCreateSchema.parse({ email, user_name: userName, display_name: displayName.trim() });
+      const data = appUserCreateSchema.parse({ email, user_name: userName, display_name });
       await createMe.trigger({ data });
     } catch (error) {
       console.error(error);

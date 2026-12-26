@@ -1,31 +1,29 @@
+import { FC, ReactNode } from "react";
 
+import DisplayName from "#/me/display-name";
 import { useCurrentUser } from "@/config/user-context";
 import { userRoleJa } from "@/schema/enum";
 
-const MyPage = () => {
+const Row: FC<{ label: string; children: ReactNode }> = ({ label, children }) => (
+  <div className="flex min-h-10 w-full items-center">
+    <div className="w-1/3 shrink-0">{label}</div>
+    <div className="min-w-0 grow break-all">{children}</div>
+  </div>
+);
+
+const MyPage: FC = () => {
   const user = useCurrentUser();
 
   if (!user) return null;
 
   return (
-    <div className="flex flex-col items-center space-y-4 p-8 pb-16 lg:w-3/4">
-      <div className="flex w-full">
-        <div className="w-1/3 shrink-0">ユーザー名</div>
-        <div className="grow">{user.user_name}</div>
-      </div>
-      <div className="flex w-full">
-        <div className="w-1/3 shrink-0">表示名</div>
-        <div className="grow">{user.display_name}</div>
-      </div>
-      <div className="flex w-full">
-        <div className="w-1/3 shrink-0">email</div>
-        <div className="grow">{user.email}</div>
-      </div>
-      <div className="flex w-full">
-        <div className="w-1/3 shrink-0">ロール</div>
-        <div className="grow">{userRoleJa(user.role)}</div>
-      </div>
-      <div className="w-full py-4 text-sm text-slate-500">※ アカウント情報の編集機能は現在開発中です。</div>
+    <div className="flex w-full flex-col items-center space-y-2 p-8 pb-16 lg:w-3/4">
+      <Row label="ユーザー名">{user.user_name}</Row>
+      <Row label="表示名">
+        <DisplayName displayName={user.display_name} />
+      </Row>
+      <Row label="email">{user.email}</Row>
+      <Row label="ロール">{userRoleJa(user.role)}</Row>
     </div>
   );
 };

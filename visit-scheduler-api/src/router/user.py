@@ -8,7 +8,7 @@ from fastapi import APIRouter, Request, Response, status
 from dao.user import AppUserDao
 from lib.actor import get_actor_from_state
 from schema.enum import AppUserRole
-from schema.user import AppUser, AppUserCreate
+from schema.user import AppUser, AppUserCreate, AppUserUpdate
 
 router = APIRouter(tags=["user"])
 app_user_dao = AppUserDao()
@@ -57,3 +57,14 @@ def get_app_user(request: Request):
             headers={"message": str(e)},
         )
     return app_user
+
+
+@router.put("/me", response_model=AppUser, description="自分の表示名を変更する")
+def update_app_user(request: Request, update: AppUserUpdate):
+    actor = get_actor_from_state(request)
+
+    # キャッシュされている元のユーザーは変更しない
+    updated = actor.model_copy(update={"display_name": update.display_name})
+    app_user_dao.update(updated, ["display_name"])
+
+    return updated
