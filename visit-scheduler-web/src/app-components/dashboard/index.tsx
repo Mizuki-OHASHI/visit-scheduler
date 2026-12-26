@@ -69,7 +69,6 @@ const DashboardPage: FC = () => {
 
         {/* Quick Navigation */}
         <div>
-          <h2 className="mb-4 text-lg text-slate-400">クイックナビ</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Link
               href="/schedule/list"

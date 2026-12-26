@@ -1,9 +1,10 @@
 # Standard Library
 from datetime import date, datetime
-from typing import List, Optional
+from typing import Annotated, List, Optional
 
 # Third Party Library
 from pandas import to_datetime
+from pydantic import StringConstraints
 
 # First Party Library
 from schema.config import VSBaseModel
@@ -12,17 +13,32 @@ from schema.enum import AppUserRole, DriverLevel, Gender, ScheduleStatus
 ############ App User ############
 
 
+# 入力時のみの制限 (保存済みのユーザーを読み込めなくなるため、AppUser には適用しない)
+DisplayName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)
+]
+
+
 class AppUserCreate(VSBaseModel):
     """新規登録で受け取る項目 (role は受け取らない)"""
 
     user_name: str
-    display_name: str
+    display_name: DisplayName
     email: str
 
 
-class AppUser(AppUserCreate):
-    role: AppUserRole
+class AppUserUpdate(VSBaseModel):
+    """本人が変更できる項目"""
+
+    display_name: DisplayName
+
+
+class AppUser(VSBaseModel):
     id: str
+    user_name: str
+    display_name: str
+    email: str
+    role: AppUserRole
     created_at: datetime
 
 

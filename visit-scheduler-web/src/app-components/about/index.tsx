@@ -27,8 +27,9 @@ const AbputPage: FC = () => {
             東京大学
             <br />
             教養学部理科一類 →{" "}
+            工学部物理工学科 →{" "}
             <Link className="underline" href="https://www.ap.t.u-tokyo.ac.jp/" target="_blank">
-              工学部物理工学科
+              工学系研究科物理工学専攻
             </Link>
           </div>
         </div>
