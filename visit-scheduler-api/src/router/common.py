@@ -1,5 +1,5 @@
 # Third Party Library
-from fastapi import APIRouter, Request, Response, logger, status
+from fastapi import APIRouter, Request, Response, status
 
 # First Party Library
 from dao.common import CommonDao

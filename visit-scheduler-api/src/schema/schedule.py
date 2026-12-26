@@ -6,7 +6,7 @@ from typing import Dict, List, Optional
 from lib.datetime import date_to_datetime
 from schema.config import VSBaseModel
 from schema.enum import VSOptimizationStatus
-from src.schema.optimize_config import OptimizeConfig
+from schema.optimize_config import OptimizeConfig
 
 
 class ScheduleMaster(VSBaseModel):
