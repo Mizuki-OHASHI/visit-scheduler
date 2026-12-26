@@ -135,16 +135,6 @@ class VisitOptimizer(Model):
             (len(filtered_candidates),), name="b", var_type="B"
         )
 
-        # f[j] = 1 if at least one female visit_user is assigned to candidate[j]
-        self.f = self.add_var_tensor(
-            (len(filtered_candidates),), name="f", var_type="B"
-        )
-
-        # m[j] = 1 if at least one male visit_user is assigned to candidate[j]
-        self.m = self.add_var_tensor(
-            (len(filtered_candidates),), name="m", var_type="B"
-        )
-
     def _cons_select_one(self):
         """各グループごとに1つだけ選択される"""
         for group in self.candidate_group_map:
@@ -231,35 +221,31 @@ class VisitOptimizer(Model):
                 )
 
     def _cons_gender(self):
-        """X と f, m の関係"""
+        """性別考慮
 
-        # 性別ごとにメンバーをグループ化
-        female, male, target_female, target_male = [], [], [], []
-        for i, visit_user in enumerate(self.visit_users):
-            if visit_user.gender == Gender.female.value:
-                female.append(i)
-                if visit_user.entry_cohort in self.config.gender_consideration:
-                    target_female.append(i)
-            elif visit_user.gender == Gender.male.value:
-                male.append(i)
-                if visit_user.entry_cohort in self.config.gender_consideration:
-                    target_male.append(i)
+        対象の入会期のメンバーを割り当てる場合、同じ候補日に同性のメンバーを
+        (本人を含めて) 2 人以上割り当てる
+        """
 
-        # 1人でもいる場合に f, m を 1 にする
-        for j in range(len(self.candidates)):
-            self += (
-                xsum(self.X[i, j] for i in target_female)
-                >= self.visit_user_count[j] * self.f[j]
-            )
-            self += (
-                xsum(self.X[i, j] for i in target_male)
-                >= self.visit_user_count[j] * self.m[j]
-            )
-
-        # 1人でもいる場合は2名以上確保する
-        for j in range(len(self.candidates)):
-            self += xsum(self.X[i, j] for i in female) >= 2 * self.f[j]
-            self += xsum(self.X[i, j] for i in male) >= 2 * self.m[j]
+        for gender in (Gender.female, Gender.male):
+            same_gender = [
+                i
+                for i, visit_user in enumerate(self.visit_users)
+                if visit_user.gender == gender.value
+            ]
+            targets = [
+                i
+                for i in same_gender
+                if self.visit_users[i].entry_cohort in self.config.gender_consideration
+            ]
+            for j in range(len(self.candidates)):
+                for i in targets:
+                    # 訪問できない候補日には変数がない
+                    if self.status_matrix[i, j] == 0:
+                        continue
+                    self += (
+                        xsum(self.X[k, j] for k in same_gender) >= 2 * self.X[i, j]
+                    )
 
     def add_constraints(self):
         """制約の追加"""
