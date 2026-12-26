@@ -12,14 +12,16 @@ from schema.enum import AppUserRole, DriverLevel, Gender, ScheduleStatus
 ############ App User ############
 
 
-class AppUserBase(VSBaseModel):
+class AppUserCreate(VSBaseModel):
+    """新規登録で受け取る項目 (role は受け取らない)"""
+
     user_name: str
     display_name: str
     email: str
+
+
+class AppUser(AppUserCreate):
     role: AppUserRole
-
-
-class AppUser(AppUserBase):
     id: str
     created_at: datetime
 

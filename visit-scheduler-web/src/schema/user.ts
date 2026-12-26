@@ -7,16 +7,16 @@ import { appUserIdSchema, taskIdSchema, visitUserIdSchema } from "@/schema/id";
 
 ////////////////////// AppUser ////////////////////////
 
-export const appUserBaseSchema = z.object({
+export const appUserCreateSchema = z.object({
   user_name: z.string(),
   display_name: z.string(),
-  email: z.string().email(),
-  role: userRoleSchema,
+  email: z.email(),
 });
 
-export type AppUserBase = z.infer<typeof appUserBaseSchema>;
+export type AppUserCreate = z.infer<typeof appUserCreateSchema>;
 
-export const appUserSchema = appUserBaseSchema.extend({
+export const appUserSchema = appUserCreateSchema.extend({
+  role: userRoleSchema,
   id: appUserIdSchema,
   created_at: datetimeSchema,
 });

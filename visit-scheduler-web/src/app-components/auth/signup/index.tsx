@@ -8,7 +8,7 @@ import BasicButton from "@/components/button/basic-button";
 import BasicInput from "@/components/input/basic-input";
 import { fireAuth } from "@/config/firebase";
 import { useUserContext } from "@/config/user-context";
-import { AppUserBase, appUserBaseSchema } from "@/schema/user";
+import { AppUserCreate, appUserCreateSchema } from "@/schema/user";
 
 const provider = new GoogleAuthProvider();
 
@@ -18,16 +18,15 @@ const SignupPage: FC = () => {
   const { createMe, fetchMe } = me;
   const { setUserCtx } = useUserContext();
 
-  const [appUser, setAppUser] = useState<AppUserBase | null>(null);
+  const [appUser, setAppUser] = useState<AppUserCreate | null>(null);
 
   const googleLoginHandler = () => {
     signInWithPopup(fireAuth, provider)
       .then(({ user }) => {
-        const newAppUser = appUserBaseSchema.parse({
+        const newAppUser = appUserCreateSchema.parse({
           email: user.email,
           user_name: user.displayName ?? "",
           display_name: "",
-          role: "user",
         });
         setAppUser(newAppUser);
       })
