@@ -116,7 +116,6 @@ const ScheduleAdjustmentChouseisanIdComponent: FC<{ chouseisanId: ChouseisanId }
           <OptimizedScheduleComponent
             refetchSchedule={fetchSchedule.trigger}
             optimizedSchedule={schedule.optimized}
-            constraints={schedule.config.candidate_constraints}
             visitUsers={fetchAllMembers.data}
           />
         )}
