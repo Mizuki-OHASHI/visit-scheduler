@@ -50,11 +50,7 @@ class ScheduleMasterDao(Dao):
             )
             return schedule_master_cache.list_values()
 
-        try:
-            schedule_master_ids = [doc.id for doc in self.col_ref.list_documents()]
-        except Exception as e:
-            logger.error("failed to get all schedule master data: %s", e)
-            return []
+        schedule_master_ids = [doc.id for doc in self.col_ref.list_documents()]
 
         schedule_masters = []
         cached_count = 0

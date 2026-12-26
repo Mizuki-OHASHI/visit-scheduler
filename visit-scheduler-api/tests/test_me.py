@@ -1,21 +1,14 @@
 # Standard Library
-import sys
 import unittest
 from datetime import datetime
-from types import ModuleType, SimpleNamespace
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 # Third Party Library
 from pydantic import ValidationError
 
-# lib.firebase は import 時に秘密鍵を読み Firebase に接続するため、テストでは差し替える
-fake_firebase = ModuleType("lib.firebase")
-fake_firebase.get_db_client = MagicMock()
-with patch.dict(sys.modules, {"lib.firebase": fake_firebase}):
-    # First Party Library
-    from router import user as user_router
-
 # First Party Library
+from router import user as user_router
 from schema.user import AppUser, AppUserCreate, AppUserUpdate
 
 REQUEST = SimpleNamespace(state=SimpleNamespace(uid="uid-1"))

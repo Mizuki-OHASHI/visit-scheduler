@@ -148,11 +148,7 @@ class VisitUserDao(Dao):
             logger.info("all visit users are cached (count: %d)", visit_user_count)
             return visit_user_cache.list_values()
 
-        try:
-            visit_user_ids = [doc.id for doc in self.col_ref.list_documents()]
-        except Exception as e:
-            logger.error("failed to fetch visit user ids: %s", e)
-            return []
+        visit_user_ids = [doc.id for doc in self.col_ref.list_documents()]
 
         # 過半数がキャッシュされていない場合は全件取得
         if visit_user_cache.size() < visit_user_count // 2:
